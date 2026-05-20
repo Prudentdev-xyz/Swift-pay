@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwiftPay — Send Money</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --green: #059669;
+        --green-dark: #047857;
+        --green-light: #d1fae5;
+        --white: #ffffff;
+        --surface: #f9fafb;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --red: #ef4444;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      nav {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 0 6%;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .logo span {
+        color: var(--green);
+      }
+      .nav-back {
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .nav-back svg {
+        width: 16px;
+        height: 16px;
+        stroke: var(--muted);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .page {
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 40px 6%;
+      }
+      .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        width: 100%;
+        max-width: 480px;
+      }
+      .card-header {
+        margin-bottom: 32px;
+      }
+      .card-header h1 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        margin-bottom: 6px;
+      }
+      .card-header p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .balance-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--green-light);
+        border-radius: 100px;
+        padding: 6px 14px;
+        margin-bottom: 28px;
+      }
+      .balance-pill span {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--green-dark);
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        color: var(--text);
+        background: var(--white);
+        outline: none;
+        transition: border 0.15s;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--green);
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--muted);
+      }
+      textarea {
+        resize: none;
+        height: 80px;
+      }
+      .amount-wrap {
+        position: relative;
+      }
+      .amount-prefix {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .amount-wrap input {
+        padding-left: 54px;
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 13px;
+        border-radius: 8px;
+        border: none;
+        background: var(--green);
+        color: var(--white);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+        margin-top: 8px;
+      }
+      .btn-submit:hover {
+        background: var(--green-dark);
+      }
+      .btn-submit:disabled {
+        background: var(--muted);
+        cursor: not-allowed;
+      }
+      .error-msg {
+        display: none;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 14px;
+        color: var(--red);
+        margin-bottom: 20px;
+      }
+      .error-msg.show {
+        display: block;
+      }
+      .success-card {
+        display: none;
+        text-align: center;
+        padding: 20px 0;
+      }
+      .success-card.show {
+        display: block;
+      }
+      .success-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--green-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+      }
+      .success-icon svg {
+        width: 26px;
+        height: 26px;
+        stroke: var(--green-dark);
+        fill: none;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .success-card h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .success-card p {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+      .btn-back {
+        display: inline-block;
+        padding: 11px 28px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+      .btn-back:hover {
+        background: var(--surface);
+      }
+      footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        background: var(--white);
+        margin-top: auto;
+      }
+      @media (max-width: 640px) {
+        .page {
+          padding: 24px 5%;
+          align-items: flex-start;
+        }
+        .card {
+          padding: 28px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="logo">Swift<span>Pay</span></a>
+      <a href="dashboard.html" class="nav-back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+        Back to dashboard
+      </a>
+    </nav>
+
+    <div class="page">
+      <div class="card">
+        <div id="formSection">
+          <div class="card-header">
+            <h1>Send money</h1>
+            <p>Transfer funds instantly to any SwiftPay account.</p>
+          </div>
+
+          <div class="balance-pill">
+            <span
+              >Balance: <strong id="balanceDisplay">loading...</strong></span
+            >
+          </div>
+
+          <div class="error-msg" id="errorMsg"></div>
+
+          <div class="form-group">
+            <label for="receiver_phone">Recipient phone number</label>
+            <input
+              type="tel"
+              id="receiver_phone"
+              placeholder="08012345678"
+              maxlength="11"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount</label>
+            <div class="amount-wrap">
+              <span class="amount-prefix">NGN</span>
+              <input type="number" id="amount" placeholder="0.00" min="1" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description"
+              >Note
+              <span style="color: var(--muted); font-weight: 400"
+                >(optional)</span
+              ></label
+            >
+            <textarea
+              id="description"
+              placeholder="What is this for?"
+            ></textarea>
+          </div>
+
+          <button class="btn-submit" id="submitBtn" onclick="handleSend()">
+            Send money
+          </button>
+        </div>
+
+        <div class="success-card" id="successSection">
+          <div class="success-icon">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+          </div>
+          <h2>Transfer successful</h2>
+          <p id="successText">Your money has been sent.</p>
+          <button class="btn-back" onclick="location.href = 'dashboard.html'">
+            Back to dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 SwiftPay. All rights reserved.</footer>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      function formatAmount(n) {
+        return (
+          "NGN " +
+          Number(n).toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      async function loadBalance() {
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/api/transactions/account/",
+            {
+              headers: { Authorization: "Bearer " + token },
+            },
+          );
+          const data = await res.json();
+          document.getElementById("balanceDisplay").textContent = formatAmount(
+            data.balance,
+          );
+        } catch {
+          document.getElementById("balanceDisplay").textContent = "---";
+        }
+      }
+
+      async function handleSend() {
+        const receiver_phone = document
+          .getElementById("receiver_phone")
+          .value.trim();
+        const amount = document.getElementById("amount").value.trim();
+        const description = document.getElementById("description").value.trim();
+        const btn = document.getElementById("submitBtn");
+        const errorMsg = document.getElementById("errorMsg");
+
+        errorMsg.classList.remove("show");
+
+        if (!receiver_phone) {
+          errorMsg.textContent = "Enter recipient phone number.";
+          errorMsg.classList.add("show");
+          return;
+        }
+        if (receiver_phone.length < 10) {
+          errorMsg.textContent = "Enter a valid phone number.";
+          errorMsg.classList.add("show");
+          return;
+        }
+        if (!amount || Number(amount) <= 0) {
+          errorMsg.textContent = "Enter a valid amount.";
+          errorMsg.classList.add("show");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/api/transactions/send/",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify({
+                receiver_phone,
+                amount: Number(amount),
+                description: description || "Transfer",
+              }),
+            },
+          );
+          const data = await res.json();
+
+          if (!res.ok) {
+            errorMsg.textContent = data.error || "Transfer failed.";
+            errorMsg.classList.add("show");
+            return;
+          }
+
+          document.getElementById("successText").textContent =
+            formatAmount(amount) +
+            " sent to " +
+            receiver_phone +
+            " successfully.";
+          document.getElementById("formSection").style.display = "none";
+          document.getElementById("successSection").classList.add("show");
+        } catch {
+          errorMsg.textContent = "Could not connect to server. Try again.";
+          errorMsg.classList.add("show");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Send money";
+        }
+      }
+
+      loadBalance();
+    </script>
+  </body>
+</html>

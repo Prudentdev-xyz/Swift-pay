@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwiftPay — Receive Money</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --green: #059669;
+        --green-dark: #047857;
+        --green-light: #d1fae5;
+        --white: #ffffff;
+        --surface: #f9fafb;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --red: #ef4444;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      nav {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 0 6%;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .logo span {
+        color: var(--green);
+      }
+      .nav-back {
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-back svg {
+        width: 16px;
+        height: 16px;
+        stroke: var(--muted);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .page {
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 40px 6%;
+      }
+      .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        width: 100%;
+        max-width: 480px;
+      }
+      .card-header {
+        margin-bottom: 32px;
+      }
+      .card-header h1 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        margin-bottom: 6px;
+      }
+      .card-header p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .account-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px 24px;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .account-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .account-number {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        color: var(--text);
+        margin-bottom: 8px;
+      }
+      .account-name {
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .copy-btn {
+        width: 100%;
+        padding: 13px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--white);
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text);
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .copy-btn svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .copy-btn:hover {
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .copy-btn.copied {
+        background: var(--green-light);
+        border-color: var(--green);
+        color: var(--green-dark);
+      }
+
+      .info-box {
+        background: var(--green-light);
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-top: 24px;
+      }
+      .info-box p {
+        font-size: 13px;
+        color: var(--green-dark);
+        line-height: 1.6;
+      }
+
+      .balance-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+        margin-top: 24px;
+      }
+      .balance-row span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .balance-row strong {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        background: var(--white);
+        margin-top: auto;
+      }
+      @media (max-width: 640px) {
+        .page {
+          padding: 24px 5%;
+        }
+        .card {
+          padding: 28px 20px;
+        }
+        .account-number {
+          font-size: 26px;
+          letter-spacing: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="logo">Swift<span>Pay</span></a>
+      <a href="dashboard.html" class="nav-back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+        Back to dashboard
+      </a>
+    </nav>
+
+    <div class="page">
+      <div class="card">
+        <div class="card-header">
+          <h1>Receive money</h1>
+          <p>Share your account number to receive payments.</p>
+        </div>
+
+        <div class="account-box">
+          <div class="account-label">Your account number</div>
+          <div class="account-number" id="accountNumber">--------</div>
+          <div class="account-name" id="accountName">Loading...</div>
+        </div>
+
+        <button class="copy-btn" id="copyBtn" onclick="copyNumber()">
+          <svg viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span id="copyText">Copy account number</span>
+        </button>
+
+        <div class="info-box">
+          <p>
+            Anyone with a SwiftPay account can send money directly to your phone
+            number. Share it and get paid instantly.
+          </p>
+        </div>
+
+        <div class="balance-row">
+          <span>Available balance</span>
+          <strong id="balanceDisplay">---</strong>
+        </div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 SwiftPay. All rights reserved.</footer>
+
+    <script>
+      const token = localStorage.getItem("token");
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      function formatAmount(n) {
+        return (
+          "NGN " +
+          Number(n).toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      async function loadAccount() {
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/api/transactions/account/",
+            {
+              headers: { Authorization: "Bearer " + token },
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            window.location.href = "login.html";
+            return;
+          }
+          document.getElementById("accountNumber").textContent =
+            data.phone_number;
+          document.getElementById("accountName").textContent =
+            user.full_name || "SwiftPay Account";
+          document.getElementById("balanceDisplay").textContent = formatAmount(
+            data.balance,
+          );
+        } catch {
+          document.getElementById("accountName").textContent =
+            "Could not load account";
+        }
+      }
+
+      function copyNumber() {
+        const number = document.getElementById("accountNumber").textContent;
+        navigator.clipboard.writeText(number).then(() => {
+          const btn = document.getElementById("copyBtn");
+          const text = document.getElementById("copyText");
+          btn.classList.add("copied");
+          text.textContent = "Copied!";
+          setTimeout(() => {
+            btn.classList.remove("copied");
+            text.textContent = "Copy account number";
+          }, 2000);
+        });
+      }
+
+      loadAccount();
+    </script>
+  </body>
+</html>

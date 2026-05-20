@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwiftPay — Transactions</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --green: #059669;
+        --green-dark: #047857;
+        --green-light: #d1fae5;
+        --white: #ffffff;
+        --surface: #f9fafb;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --red: #ef4444;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      nav {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 0 6%;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .logo span {
+        color: var(--green);
+      }
+      .nav-back {
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-back svg {
+        width: 16px;
+        height: 16px;
+        stroke: var(--muted);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .page {
+        flex: 1;
+        padding: 40px 6%;
+      }
+      .page-header {
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .page-header h1 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        padding: 7px 16px;
+        border-radius: 100px;
+        border: 1px solid var(--border);
+        background: var(--white);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.15s;
+      }
+      .filter-btn:hover {
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .filter-btn.active {
+        background: var(--green);
+        border-color: var(--green);
+        color: var(--white);
+      }
+
+      .summary-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+      .summary-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .summary-card .s-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .summary-card .s-amount {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .summary-card .s-amount.credit {
+        color: var(--green);
+      }
+      .summary-card .s-amount.debit {
+        color: var(--red);
+      }
+      .summary-card .s-amount.neutral {
+        color: var(--text);
+      }
+
+      .tx-list {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .tx-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.1s;
+      }
+      .tx-item:last-child {
+        border-bottom: none;
+      }
+      .tx-item:hover {
+        background: var(--surface);
+      }
+      .tx-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .tx-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .tx-icon.credit {
+        background: var(--green-light);
+      }
+      .tx-icon.debit {
+        background: #fef2f2;
+      }
+      .tx-icon svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tx-icon.credit svg {
+        stroke: var(--green-dark);
+      }
+      .tx-icon.debit svg {
+        stroke: var(--red);
+      }
+      .tx-desc {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+      .tx-phone {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .tx-right {
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .tx-amount {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .tx-amount.credit {
+        color: var(--green);
+      }
+      .tx-amount.debit {
+        color: var(--red);
+      }
+      .tx-date {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .tx-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 500;
+        margin-top: 3px;
+      }
+      .tx-badge.success {
+        background: var(--green-light);
+        color: var(--green-dark);
+      }
+      .tx-badge.failed {
+        background: #fef2f2;
+        color: var(--red);
+      }
+
+      .empty-state {
+        padding: 64px 20px;
+        text-align: center;
+      }
+      .empty-state p {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .loading {
+        padding: 64px 20px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        background: var(--white);
+        margin-top: auto;
+      }
+      @media (max-width: 640px) {
+        .page {
+          padding: 24px 5%;
+        }
+        .tx-item {
+          padding: 14px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="logo">Swift<span>Pay</span></a>
+      <a href="dashboard.html" class="nav-back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+        Back to dashboard
+      </a>
+    </nav>
+
+    <div class="page">
+      <div class="page-header">
+        <h1>Transactions</h1>
+        <div class="filters">
+          <button class="filter-btn active" onclick="setFilter('all', this)">
+            All
+          </button>
+          <button class="filter-btn" onclick="setFilter('CREDIT', this)">
+            Money in
+          </button>
+          <button class="filter-btn" onclick="setFilter('DEBIT', this)">
+            Money out
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="s-label">Total in</div>
+          <div class="s-amount credit" id="totalIn">---</div>
+        </div>
+        <div class="summary-card">
+          <div class="s-label">Total out</div>
+          <div class="s-amount debit" id="totalOut">---</div>
+        </div>
+        <div class="summary-card">
+          <div class="s-label">Transactions</div>
+          <div class="s-amount neutral" id="totalCount">---</div>
+        </div>
+      </div>
+
+      <div class="tx-list" id="txList">
+        <div class="loading">Loading transactions...</div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 SwiftPay. All rights reserved.</footer>
+
+    <script>
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      let allTransactions = [];
+      let currentFilter = "all";
+
+      function formatAmount(n) {
+        return (
+          "NGN " +
+          Number(n).toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      function formatDate(str) {
+        const d = new Date(str);
+        return (
+          d.toLocaleDateString("en-NG", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }) +
+          " · " +
+          d.toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" })
+        );
+      }
+
+      function setFilter(filter, el) {
+        currentFilter = filter;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        el.classList.add("active");
+        renderList();
+      }
+
+      function renderList() {
+        const list = document.getElementById("txList");
+        const data =
+          currentFilter === "all"
+            ? allTransactions
+            : allTransactions.filter((tx) => tx.type === currentFilter);
+
+        if (!data.length) {
+          list.innerHTML =
+            '<div class="empty-state"><p>No transactions found.</p></div>';
+          return;
+        }
+
+        list.innerHTML = data
+          .map((tx) => {
+            const isCredit = tx.type === "CREDIT";
+            const other = isCredit ? tx.sender_phone : tx.receiver_phone;
+            const sign = isCredit ? "+" : "-";
+            const badge =
+              tx.status === "SUCCESS"
+                ? '<span class="tx-badge success">Success</span>'
+                : '<span class="tx-badge failed">Failed</span>';
+            return `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-icon ${isCredit ? "credit" : "debit"}">
+            ${
+              isCredit
+                ? '<svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>'
+                : '<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'
+            }
+          </div>
+          <div>
+            <div class="tx-desc">${tx.description || (isCredit ? "Received" : "Sent")}</div>
+            <div class="tx-phone">${other === "SYSTEM" ? "SwiftPay" : other}</div>
+            ${badge}
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount ${isCredit ? "credit" : "debit"}">${sign}${formatAmount(tx.amount)}</div>
+          <div class="tx-date">${formatDate(tx.created_at)}</div>
+        </div>
+      </div>`;
+          })
+          .join("");
+      }
+
+      async function loadTransactions() {
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/api/transactions/history/",
+            {
+              headers: { Authorization: "Bearer " + token },
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            window.location.href = "login.html";
+            return;
+          }
+
+          allTransactions = data;
+
+          const totalIn = data
+            .filter((t) => t.type === "CREDIT")
+            .reduce((s, t) => s + t.amount, 0);
+          const totalOut = data
+            .filter((t) => t.type === "DEBIT")
+            .reduce((s, t) => s + t.amount, 0);
+
+          document.getElementById("totalIn").textContent =
+            formatAmount(totalIn);
+          document.getElementById("totalOut").textContent =
+            formatAmount(totalOut);
+          document.getElementById("totalCount").textContent = data.length;
+
+          renderList();
+        } catch {
+          document.getElementById("txList").innerHTML =
+            '<div class="empty-state"><p>Could not load transactions.</p></div>';
+        }
+      }
+
+      loadTransactions();
+    </script>
+  </body>
+</html>

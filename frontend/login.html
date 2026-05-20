@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwiftPay — Sign In</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --green: #059669;
+        --green-dark: #047857;
+        --green-light: #d1fae5;
+        --white: #ffffff;
+        --surface: #f9fafb;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --red: #ef4444;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      nav {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 0 6%;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .logo span {
+        color: var(--green);
+      }
+      .nav-link {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .nav-link a {
+        color: var(--green);
+        font-weight: 500;
+      }
+      .page {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 6%;
+      }
+      .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        width: 100%;
+        max-width: 440px;
+      }
+      .card-header {
+        margin-bottom: 32px;
+      }
+      .card-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+        margin-bottom: 6px;
+      }
+      .card-header p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: var(--text);
+      }
+      input {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        color: var(--text);
+        background: var(--white);
+        outline: none;
+        transition: border 0.15s;
+      }
+      input:focus {
+        border-color: var(--green);
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      .btn-submit {
+        width: 100%;
+        padding: 13px;
+        border-radius: 8px;
+        border: none;
+        background: var(--green);
+        color: var(--white);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+        margin-top: 8px;
+      }
+      .btn-submit:hover {
+        background: var(--green-dark);
+      }
+      .btn-submit:disabled {
+        background: var(--muted);
+        cursor: not-allowed;
+      }
+      .error-msg {
+        display: none;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 14px;
+        color: var(--red);
+        margin-bottom: 20px;
+      }
+      .error-msg.show {
+        display: block;
+      }
+      .success-msg {
+        display: none;
+        background: var(--green-light);
+        border: 1px solid #6ee7b7;
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 14px;
+        color: var(--green-dark);
+        margin-bottom: 20px;
+      }
+      .success-msg.show {
+        display: block;
+      }
+      .divider {
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 24px;
+      }
+      .divider a {
+        color: var(--green);
+        font-weight: 500;
+      }
+      footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        background: var(--white);
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="logo">Swift<span>Pay</span></a>
+      <span class="nav-link"
+        >No account? <a href="register.html">Get started</a></span
+      >
+    </nav>
+
+    <div class="page">
+      <div class="card">
+        <div class="card-header">
+          <h1>Welcome back</h1>
+          <p>Sign in to your SwiftPay account.</p>
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg"></div>
+
+        <div class="form-group">
+          <label for="phone_number">Phone number</label>
+          <input
+            type="tel"
+            id="phone_number"
+            placeholder="08012345678"
+            maxlength="11"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Your password" />
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="handleLogin()">
+          Sign in
+        </button>
+
+        <div class="divider">
+          Don't have an account? <a href="register.html">Create one</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 SwiftPay. All rights reserved.</footer>
+
+    <script>
+      async function handleLogin() {
+        const phone_number = document
+          .getElementById("phone_number")
+          .value.trim();
+        const password = document.getElementById("password").value;
+        const btn = document.getElementById("submitBtn");
+        const errorMsg = document.getElementById("errorMsg");
+        const successMsg = document.getElementById("successMsg");
+
+        errorMsg.classList.remove("show");
+        successMsg.classList.remove("show");
+
+        if (!phone_number || !password) {
+          errorMsg.textContent = "All fields are required.";
+          errorMsg.classList.add("show");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+
+        try {
+          const res = await fetch("http://127.0.0.1:8000/api/auth/login/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone_number, password }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            errorMsg.textContent = data.error || "Something went wrong.";
+            errorMsg.classList.add("show");
+            return;
+          }
+
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("user", JSON.stringify(data.user));
+
+          successMsg.textContent = "Login successful! Redirecting...";
+          successMsg.classList.add("show");
+
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 1200);
+        } catch (err) {
+          errorMsg.textContent = "Could not connect to server. Try again.";
+          errorMsg.classList.add("show");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign in";
+        }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") handleLogin();
+      });
+
+      // redirect if already logged in
+      if (localStorage.getItem("token")) {
+        window.location.href = "dashboard.html";
+      }
+    </script>
+  </body>
+</html>

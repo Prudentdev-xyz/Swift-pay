@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwiftPay — Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --green: #059669;
+        --green-dark: #047857;
+        --green-light: #d1fae5;
+        --white: #ffffff;
+        --surface: #f9fafb;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --red: #ef4444;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        background: var(--surface);
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      nav {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 0 6%;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .logo span {
+        color: var(--green);
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .nav-user {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .nav-user span {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .btn-logout {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+      .btn-logout:hover {
+        background: var(--surface);
+      }
+
+      .page {
+        flex: 1;
+        padding: 40px 6%;
+      }
+      .page-header {
+        margin-bottom: 32px;
+      }
+      .page-header h1 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .page-header p {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .balance-card {
+        background: var(--text);
+        color: var(--white);
+        border-radius: 16px;
+        padding: 36px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .balance-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .balance-label {
+        font-size: 13px;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+      .balance-amount {
+        font-size: 42px;
+        font-weight: 600;
+        letter-spacing: -1px;
+        margin-bottom: 4px;
+      }
+      .balance-phone {
+        font-size: 14px;
+        color: #9ca3af;
+        margin-top: 8px;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+      }
+      .action-btn {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+        display: block;
+      }
+      .action-btn:hover {
+        border-color: var(--green);
+        background: #f0fdf9;
+      }
+      .action-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: var(--green-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+      }
+      .action-icon svg {
+        width: 20px;
+        height: 20px;
+        stroke: var(--green-dark);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .action-btn span {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .section-header h2 {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .see-all {
+        font-size: 14px;
+        color: var(--green);
+        font-weight: 500;
+      }
+
+      .tx-list {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .tx-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .tx-item:last-child {
+        border-bottom: none;
+      }
+      .tx-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .tx-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .tx-icon.credit {
+        background: var(--green-light);
+      }
+      .tx-icon.debit {
+        background: #fef2f2;
+      }
+      .tx-icon svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .tx-icon.credit svg {
+        stroke: var(--green-dark);
+      }
+      .tx-icon.debit svg {
+        stroke: var(--red);
+      }
+      .tx-desc {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .tx-phone {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 1px;
+      }
+      .tx-right {
+        text-align: right;
+      }
+      .tx-amount {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .tx-amount.credit {
+        color: var(--green);
+      }
+      .tx-amount.debit {
+        color: var(--red);
+      }
+      .tx-date {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 1px;
+      }
+
+      .empty-state {
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .loading {
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 13px;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        background: var(--white);
+        margin-top: auto;
+      }
+
+      @media (max-width: 640px) {
+        .balance-amount {
+          font-size: 32px;
+        }
+        .page {
+          padding: 24px 5%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html" class="logo">Swift<span>Pay</span></a>
+      <div class="nav-right">
+        <span class="nav-user">Hi, <span id="navName">...</span></span>
+        <button class="btn-logout" onclick="handleLogout()">Log out</button>
+      </div>
+    </nav>
+
+    <div class="page">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p id="welcomeText">Welcome back</p>
+      </div>
+
+      <div class="balance-card">
+        <div class="balance-label">Available Balance</div>
+        <div class="balance-amount" id="balanceAmount">NGN ---</div>
+        <div class="balance-phone" id="balancePhone">Loading account...</div>
+      </div>
+
+      <div class="quick-actions">
+        <a href="send.html" class="action-btn">
+          <div class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </div>
+          <span>Send</span>
+        </a>
+        <a href="receive.html" class="action-btn">
+          <div class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+              <polyline points="17 6 23 6 23 12" />
+            </svg>
+          </div>
+          <span>Receive</span>
+        </a>
+        <a href="transactions.html" class="action-btn">
+          <div class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+          </div>
+          <span>History</span>
+        </a>
+      </div>
+
+      <div class="section-header">
+        <h2>Recent transactions</h2>
+        <a href="transactions.html" class="see-all">See all</a>
+      </div>
+
+      <div class="tx-list" id="txList">
+        <div class="loading">Loading transactions...</div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 SwiftPay. All rights reserved.</footer>
+
+    <script>
+      const token = localStorage.getItem("token");
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      document.getElementById("navName").textContent = user.full_name
+        ? user.full_name.split(" ")[0]
+        : "User";
+      document.getElementById("welcomeText").textContent =
+        "Welcome back, " + (user.full_name || "User");
+
+      function formatAmount(n) {
+        return (
+          "NGN " +
+          Number(n).toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      function formatDate(str) {
+        const d = new Date(str);
+        return d.toLocaleDateString("en-NG", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      async function loadAccount() {
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/api/transactions/account/",
+            {
+              headers: { Authorization: "Bearer " + token },
+            },
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            handleLogout();
+            return;
+          }
+          document.getElementById("balanceAmount").textContent = formatAmount(
+            data.balance,
+          );
+          document.getElementById("balancePhone").textContent =
+            "Account: " + data.phone_number;
+        } catch {
+          document.getElementById("balancePhone").textContent =
+            "Could not load balance";
+        }
+      }
+
+      async function loadTransactions() {
+        const list = document.getElementById("txList");
+        try {
+          const res = await fetch(
+            "http://127.0.0.1:8000/api/transactions/history/",
+            {
+              headers: { Authorization: "Bearer " + token },
+            },
+          );
+          const data = await res.json();
+
+          if (!data.length) {
+            list.innerHTML =
+              '<div class="empty-state">No transactions yet.</div>';
+            return;
+          }
+
+          const recent = data.slice(0, 5);
+          list.innerHTML = recent
+            .map((tx) => {
+              const isCredit = tx.type === "CREDIT";
+              const other = isCredit ? tx.sender_phone : tx.receiver_phone;
+              const sign = isCredit ? "+" : "-";
+              return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-icon ${isCredit ? "credit" : "debit"}">
+              ${
+                isCredit
+                  ? '<svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>'
+                  : '<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'
+              }
+            </div>
+            <div>
+              <div class="tx-desc">${tx.description || (isCredit ? "Received" : "Sent")}</div>
+              <div class="tx-phone">${other === "SYSTEM" ? "SwiftPay" : other}</div>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${isCredit ? "credit" : "debit"}">${sign}${formatAmount(tx.amount)}</div>
+            <div class="tx-date">${formatDate(tx.created_at)}</div>
+          </div>
+        </div>`;
+            })
+            .join("");
+        } catch {
+          list.innerHTML =
+            '<div class="empty-state">Could not load transactions.</div>';
+        }
+      }
+
+      function handleLogout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "login.html";
+      }
+
+      loadAccount();
+      loadTransactions();
+    </script>
+  </body>
+</html>
